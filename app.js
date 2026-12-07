@@ -1336,31 +1336,78 @@ function bindEvents() {
     settingsModal.classList.add("hidden");
   });
 
+  function buildSyncUrl() {
+    const json = JSON.stringify(state);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    const encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    return `${baseUrl}#sync=${encoded}`;
+  }
+
+  function showSyncUrlBox(syncUrl) {
+    const out = document.getElementById("sync-link-output");
+    if (!out) return;
+    out.value = syncUrl;
+    out.classList.remove("hidden");
+    out.focus();
+    out.select();
+    out.setSelectionRange(0, syncUrl.length);
+  }
+
   document.getElementById("btn-copy-sync-link").addEventListener("click", async () => {
     try {
-      const json = JSON.stringify(state);
-      const bytes = new TextEncoder().encode(json);
-      let bin = "";
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      const encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const syncUrl = `${baseUrl}#sync=${encoded}`;
+      const syncUrl = buildSyncUrl();
+      showSyncUrlBox(syncUrl);
+      let copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(syncUrl);
-      } else {
-        copyTextFallback(syncUrl);
+        try {
+          await navigator.clipboard.writeText(syncUrl);
+          copied = true;
+        } catch {
+          copied = false;
+        }
       }
-      settingsModal.classList.add("hidden");
-      showToast("동기화 링크가 복사되었습니다. 카카오톡 등에 붙여넣어 다른 기기에서 여세요.");
+      if (!copied) {
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+      }
+      showToast(copied ? "동기화 링크가 복사되었습니다. 카톡 등에 붙여넣으세요." : "아래 상자의 링크를 길게 눌러 복사해 주세요.");
     } catch {
       showToast("동기화 링크 생성 중 오류가 발생했습니다.");
+    }
+  });
+
+  document.getElementById("btn-share-sync-link").addEventListener("click", async () => {
+    try {
+      const syncUrl = buildSyncUrl();
+      showSyncUrlBox(syncUrl);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "달력형 급여계산기 데이터 동기화",
+            text: "아래 링크를 열면 저장된 근무자/급여 데이터가 불러와집니다.",
+            url: syncUrl,
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      document.getElementById("btn-copy-sync-link").click();
+    } catch {
+      showToast("동기화 링크 공유 중 오류가 발생했습니다.");
     }
   });
 }
 
 function importFromHashIfPresent() {
   const hash = window.location.hash || "";
-  if (!hash.startsWith("#sync=")) return;
+  if (!hash.startsWith("#sync=")) return false;
   try {
     let b64 = hash.slice(6).replace(/-/g, "+").replace(/_/g, "/");
     while (b64.length % 4) b64 += "=";
@@ -1372,11 +1419,19 @@ function importFromHashIfPresent() {
       saveState();
       history.replaceState(null, "", window.location.pathname + window.location.search);
       setTimeout(() => showToast("다른 기기에서 보낸 급여 데이터를 불러왔습니다."), 300);
+      return true;
     }
   } catch {
     // ignore invalid hash
   }
+  return false;
 }
+
+window.addEventListener("hashchange", () => {
+  if (importFromHashIfPresent()) {
+    renderAll();
+  }
+});
 
 if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
   window.addEventListener("load", () => {

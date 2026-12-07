@@ -305,8 +305,12 @@
       </div>
       <div class="modal-body">
         <p class="modal-desc">모든 근무자 및 근무시간 데이터는 브라우저 <strong>로컬 저장소(localStorage)</strong>에 자동 저장됩니다.</p>
-        <p class="modal-desc">PC와 모바일 간 데이터를 바로 옮기려면 아래 <strong>동기화 링크 복사</strong>를 눌러 카카오톡 등에 보낸 뒤 다른 기기에서 여세요.</p>
-        <button type="button" id="btn-copy-sync-link" class="btn btn-soft-indigo">다른 기기로 보내기 (동기화 링크 복사)</button>
+        <p class="modal-desc">PC와 모바일 간 데이터를 옮기려면 아래 링크를 복사하거나 카카오톡으로 보낸 뒤 다른 기기에서 여세요.</p>
+        <div class="btn-group" style="width: 100%; gap: 8px;">
+          <button type="button" id="btn-copy-sync-link" class="btn btn-soft-indigo" style="flex: 1;">동기화 링크 복사</button>
+          <button type="button" id="btn-share-sync-link" class="btn btn-primary-sm" style="flex: 1; padding: 8px 12px;">카톡 등으로 공유</button>
+        </div>
+        <input type="text" id="sync-link-output" class="statement-preview-textarea hidden" readonly aria-label="동기화 링크" style="padding: 8px 10px; font-size: 12px;" />
         <div class="settings-divider"></div>
         <label class="checkbox-label">
           <input type="checkbox" id="always-show-preview-chk" />
