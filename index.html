@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>5인 미만 사업장 달력형 급여계산기</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="card header-card">
+      <div class="header-left">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <div class="title-row">
+            <h1>달력형 급여계산기</h1>
+            <span class="badge badge-indigo">5인 미만 사업장 기준</span>
+            <span class="badge badge-emerald">급여날: 매월 말일</span>
+          </div>
+          <p class="subtitle">10분 단위 근무시간 입력 · 주 15시간 이상 주휴수당 자동 계산 · 연장/야간/휴일 가산 미적용(1.0배)</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="drive-pill-group">
+          <span id="drive-status" class="drive-status" title="로컬 자동저장 사용 중">
+            <span class="status-dot"></span>
+            <span class="status-text">로컬 저장됨</span>
+          </span>
+          <button type="button" id="btn-export-json" class="btn btn-primary-sm" title="데이터 내보내기 (JSON 백업)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>백업 저장</span>
+          </button>
+          <button type="button" id="btn-import-json" class="btn btn-ghost-sm" title="백업 파일 불러오기">불러오기</button>
+          <input type="file" id="import-file-input" accept="application/json" hidden />
+          <button type="button" id="btn-settings" class="btn-icon" aria-label="저장 및 연동 설정" title="저장 및 연동 설정">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="month-controls">
+          <button type="button" id="btn-prev-month-saved" class="btn btn-soft-indigo">지난달 보기</button>
+          <button type="button" id="btn-today" class="btn btn-outline">오늘로 이동</button>
+          <div class="month-nav">
+            <button type="button" id="btn-prev-month" class="btn-nav" aria-label="이전 달">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span id="current-month-label" class="month-label">2026년 12월</span>
+            <button type="button" id="btn-next-month" class="btn-nav" aria-label="다음 달">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: Worker Management -->
+    <section class="card worker-card">
+      <div class="worker-header">
+        <div class="worker-title-group">
+          <span class="step-badge">1</span>
+          <h2>근무자 선택 및 관리</h2>
+          <span id="worker-count-badge" class="badge badge-slate">1명 등록됨</span>
+        </div>
+        <form id="add-worker-form" class="add-worker-form">
+          <input type="text" id="new-worker-name" placeholder="새 근무자 이름 입력 (예: 김민수)" maxlength="20" />
+          <button type="submit" class="btn btn-indigo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>추가</span>
+          </button>
+        </form>
+      </div>
+      <div id="worker-list" class="worker-list"></div>
+    </section>
+
+    <!-- Section 2: Wage Settings & Quick Actions -->
+    <section class="card wage-card">
+      <div class="wage-left">
+        <div class="won-icon" aria-hidden="true">₩</div>
+        <div class="wage-info">
+          <div class="wage-title-row">
+            <span id="wage-year-label" class="wage-title">2026년 법정 최저시급 자동 적용</span>
+            <span id="wage-amount-badge" class="badge badge-emerald-bold">10,320원</span>
+          </div>
+          <p class="wage-sub">선택된 날짜의 연도별 최저시급이 자동으로 반영됩니다. (연도 경계 시 각 날짜 연도 기준 적용)</p>
+        </div>
+      </div>
+
+      <div class="wage-middle">
+        <label class="checkbox-label">
+          <input type="checkbox" id="custom-wage-toggle" />
+          <span>시급 직접 수정</span>
+        </label>
+        <div id="custom-wage-input-wrap" class="custom-wage-wrap hidden">
+          <input type="number" id="custom-wage-input" min="1000" step="10" value="10320" />
+          <span>원</span>
+        </div>
+      </div>
+
+      <div class="wage-right">
+        <button type="button" id="btn-batch-weekdays" class="btn btn-soft-indigo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>평일 일괄 입력</span>
+        </button>
+        <button type="button" id="btn-reset-month" class="btn btn-outline">이번 달 초기화</button>
+      </div>
+    </section>
+
+    <!-- Section 3 & 4: Selected Date Editor + Calendar -->
+    <section class="card calendar-section">
+      <!-- Selected Date Bar -->
+      <div class="selected-date-bar">
+        <div class="selected-date-info">
+          <div class="date-square">
+            <span id="sel-year-badge" class="date-sq-year">2026년</span>
+            <span id="sel-md-badge" class="date-sq-md">12/07</span>
+          </div>
+          <div class="date-text-wrap">
+            <div class="date-heading-row">
+              <h3 id="sel-full-date">2026년 12월 7일 (월요일)</h3>
+              <span id="sel-tag-badge" class="badge badge-indigo">오늘(해당일)</span>
+            </div>
+            <p class="date-pay-sub">
+              적용 시급 <span id="sel-rate-text">10,320원</span> · 당일 기본급: <strong id="sel-day-pay">0원</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="time-editor-controls">
+          <div class="select-time-group">
+            <select id="select-hours" aria-label="근무 시간"></select>
+            <span>시간</span>
+            <select id="select-minutes" aria-label="근무 분(10분 단위)"></select>
+            <span>분</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-minus-10" class="btn btn-chip">-10분</button>
+            <button type="button" id="btn-plus-10" class="btn btn-chip-indigo">+10분</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-preset-4h" class="btn btn-chip">4시간</button>
+            <button type="button" id="btn-preset-8h" class="btn btn-chip">8시간</button>
+          </div>
+          <div class="btn-group">
+            <label class="absent-chip">
+              <input type="checkbox" id="chk-absent" />
+              <span>결근</span>
+            </label>
+            <button type="button" id="btn-clear-day" class="btn btn-chip-danger">삭제</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="calendar-wrapper">
+        <div class="calendar-header-row">
+          <div class="cal-head sun">일</div>
+          <div class="cal-head">월</div>
+          <div class="cal-head">화</div>
+          <div class="cal-head">수</div>
+          <div class="cal-head">목</div>
+          <div class="cal-head">금</div>
+          <div class="cal-head sat">토</div>
+          <div class="cal-head summary-head">주차별 정산 요약</div>
+        </div>
+        <div id="calendar-body" class="calendar-body"></div>
+      </div>
+
+      <!-- Mobile Weekly Summary List (shown on small screens) -->
+      <div id="mobile-weekly-summary" class="mobile-weekly-summary"></div>
+    </section>
+
+    <!-- Section 5: Monthly Payroll Statement -->
+    <section class="card statement-card">
+      <div class="statement-header">
+        <div class="statement-title-wrap">
+          <div class="statement-heading-row">
+            <span class="badge badge-emerald-solid">급여날 정산 명세서</span>
+            <h2 id="statement-title">근무자 1 님의 2026년 12월 급여 내역</h2>
+          </div>
+          <p id="statement-payday" class="statement-sub">지급 예정일(급여날): 2026년 12월 31일 (매월 마지막 날)</p>
+        </div>
+
+        <div class="statement-actions">
+          <select id="tax-mode-select" aria-label="세금 공제 기준 선택" class="tax-select">
+            <option value="3.3">세액공제 후 (3.3% 사업소득세 - 기본)</option>
+            <option value="0">세전 금액 (공제 없음)</option>
+            <option value="4ins">4대보험 공제 (약 9.4% 참고용)</option>
+          </select>
+          <button type="button" id="btn-copy-statement" class="btn btn-dark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>급여내역 복사</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-cards-grid">
+        <div class="sum-card sum-card-slate">
+          <div class="sum-label">당월 총 근무일수 / 시간</div>
+          <div id="sum-total-time" class="sum-value">0시간 00분</div>
+          <div id="sum-total-days" class="sum-foot">총 0일 근무</div>
+        </div>
+
+        <div class="sum-card sum-card-blue">
+          <div class="sum-label">① 당월 기본급 합계</div>
+          <div id="sum-base-pay" class="sum-value text-blue">0원</div>
+          <div class="sum-foot">1일~말일 실근로시간 × 시급</div>
+        </div>
+
+        <div class="sum-card sum-card-amber">
+          <div class="sum-label">② 당월 주휴수당 합계</div>
+          <div id="sum-holiday-pay" class="sum-value text-amber">0원</div>
+          <div class="sum-foot">주 15시간↑ 개근 주간 (일~토 기준)</div>
+        </div>
+
+        <div class="sum-card sum-card-emerald">
+          <div class="sum-emerald-top">
+            <span id="sum-net-label" class="sum-label-white">③ 급여날 실수령액 (3.3% 공제 후)</span>
+            <span id="sum-payday-pill" class="payday-pill">12/31 급여날</span>
+          </div>
+          <div id="sum-net-pay" class="sum-value-white">0원</div>
+          <div id="sum-tax-detail" class="sum-foot-white">세전 0원 - 공제 0원</div>
+        </div>
+      </div>
+
+      <!-- Mobile / Copyable Statement Preview Panel -->
+      <div id="copy-preview-panel" class="copy-preview-panel">
+        <div class="copy-preview-header">
+          <div>
+            <strong>급여내역 복사 내용 미리보기</strong>
+            <span class="copy-preview-hint">모바일에서 내용을 확인하고 길게 눌러 복사하거나 아래 버튼으로 다른 앱에 붙여넣기 하세요.</span>
+          </div>
+          <div class="copy-preview-btns">
+            <button type="button" id="btn-select-all-copy" class="btn btn-outline-sm">전체 선택·복사</button>
+            <button type="button" id="btn-share-statement" class="btn btn-primary-sm">다른 앱으로 공유</button>
+          </div>
+        </div>
+        <textarea id="statement-preview-text" class="statement-preview-textarea" readonly rows="10" aria-label="급여내역 복사 내용"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Batch Weekday Input Modal -->
+  <div id="batch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="batch-modal-title">평일 일괄 입력</h3>
+        <button type="button" id="btn-close-batch" class="btn-icon" aria-label="닫기">✕</button>
+      </div>
+      <p class="modal-desc">현재 달의 모든 평일(월~금)에 동일한 근무시간을 한 번에 입력합니다.</p>
+      <div class="modal-body">
+        <div class="select-time-group">
+          <select id="batch-hours" aria-label="일괄 입력 시간"></select>
+          <span>시간</span>
+          <select id="batch-minutes" aria-label="일괄 입력 분"></select>
+          <span>분</span>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="batch-overwrite" />
+          <span>이미 입력된 날짜도 덮어쓰기</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-batch" class="btn btn-outline">취소</button>
+        <button type="button" id="btn-apply-batch" class="btn btn-indigo">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settings-modal-title">저장 및 백업 안내</h3>
+        <button type="button" id="btn-close-settings" class="btn-icon" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">모든 근무자 및 근무시간 데이터는 브라우저 <strong>로컬 저장소(localStorage)</strong>에 자동 저장됩니다.</p>
+        <p class="modal-desc">PC와 모바일 간 데이터를 바로 옮기려면 아래 <strong>동기화 링크 복사</strong>를 눌러 카카오톡 등에 보낸 뒤 다른 기기에서 여세요.</p>
+        <button type="button" id="btn-copy-sync-link" class="btn btn-soft-indigo">다른 기기로 보내기 (동기화 링크 복사)</button>
+        <div class="settings-divider"></div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="always-show-preview-chk" />
+          <span>데스크톱에서도 급여내역 미리보기 항상 표시</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-ok-settings" class="btn btn-indigo">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Folder Browser Modal -->
+  <div id="backup-browser-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backup-browser-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 id="backup-browser-title">저장된 백업 폴더</h3>
+        <button type="button" id="btn-close-backup-browser" class="btn-icon" aria-label="닫기">✕</button>
+      </div>
+      <div class="backup-dir-bar">
+        <span id="backup-dir-label" class="backup-dir-label">저장된 폴더를 확인하세요.</span>
+        <button type="button" id="btn-pick-backup-dir" class="btn btn-outline-sm">폴더 선택·변경</button>
+      </div>
+      <div id="backup-folder-list" class="backup-folder-list"></div>
+      <div class="modal-footer modal-footer-between">
+        <button type="button" id="btn-manual-file-import" class="btn btn-outline-sm">직접 파일 선택 (.json)</button>
+        <button type="button" id="btn-cancel-backup-browser" class="btn btn-outline">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

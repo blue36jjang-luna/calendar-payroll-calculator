@@ -1,0 +1,23 @@
+{
+  "name": "달력형 급여계산기 (5인 미만 사업장)",
+  "short_name": "급여계산기",
+  "description": "10분 단위 근무시간 입력 및 주휴수당 자동 계산 달력형 급여계산기",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
